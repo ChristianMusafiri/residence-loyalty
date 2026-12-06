@@ -289,3 +289,20 @@
     padding: 16px;
   }
 }
+
+@media (max-width: 768px) {
+  /* ... (le code existant pour la sidebar) ... */
+
+  .topbar {
+    height: 60px; /* On réduit la hauteur de la barre du haut */
+  }
+
+  .topbar-left h2 {
+    font-size: 18px; /* Le titre de la page en haut est plus petit */
+  }
+
+  .nav-item {
+    padding: 8px 12px; /* Les boutons du menu sont moins hauts */
+    font-size: 13px;
+  }
+}

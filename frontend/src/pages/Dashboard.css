@@ -137,3 +137,43 @@
 .choco-spinner { width: 30px; height: 30px; border: 3px solid var(--border-light); border-top-color: var(--gold); border-radius: 50%; animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .choco-error { padding: 24px; background: #fef2f2; color: #b91c1c; border-radius: 12px; border: 1px solid #fecaca; margin: 32px; box-shadow: var(--shadow-sm); }
+
+/* --- AJUSTEMENTS MOBILES POUR LE DASHBOARD --- */
+@media (max-width: 768px) {
+  .choco-theme {
+    padding: 20px 16px; /* On réduit les marges */
+  }
+
+  .dashboard-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .dashboard-header h1 {
+    font-size: 24px; /* On réduit le titre (32px -> 24px) */
+  }
+
+  .dashboard-badge {
+    font-size: 11px;
+    padding: 6px 12px;
+  }
+
+  .kpi-grid {
+    grid-template-columns: 1fr; /* Une seule colonne au lieu de 2 */
+    gap: 16px;
+  }
+
+  .kpi-value {
+    font-size: 28px; /* On réduit le gros chiffre */
+  }
+
+  .panel-header h2 {
+    font-size: 16px;
+  }
+  
+  .allergy-grid {
+    flex-direction: column;
+  }
+}
