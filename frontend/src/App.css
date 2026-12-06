@@ -239,3 +239,53 @@
   transition: background 0.2s;
 }
 .logout-btn:hover { background: #fee2e2; }
+
+/* --- RESPONSIVE MOBILE --- */
+@media (max-width: 768px) {
+  .layout {
+    flex-direction: column; /* On empile la sidebar au-dessus du contenu */
+    height: auto;
+  }
+  
+  .sidebar {
+    width: 100%;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .sidebar-brand {
+    justify-content: center;
+  }
+
+  .sidebar-nav {
+    flex-direction: row; /* Les liens passent à l'horizontale */
+    overflow-x: auto;
+    padding: 10px;
+  }
+
+  .nav-section-title {
+    display: none; /* On cache les titres de sections sur mobile */
+  }
+
+  .nav-item {
+    white-space: nowrap; /* Empêche le texte de passer à la ligne */
+    width: auto;
+  }
+
+  .sidebar-footer {
+    display: none; /* On cache le profil en bas sur mobile pour gagner de la place */
+  }
+
+  .topbar {
+    padding: 0 16px;
+  }
+
+  .search-mini {
+    display: none; /* On cache la recherche sur mobile */
+  }
+
+  .content-area {
+    padding: 16px;
+  }
+}
