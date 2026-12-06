@@ -7,6 +7,9 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   constructor() {
     const adapter = new PrismaPg({
       connectionString: process.env.DATABASE_URL!,
+            ssl: {
+        rejectUnauthorized: false, // <-- Indispensable pour Render
+      },
     });
     super({ adapter });
   }

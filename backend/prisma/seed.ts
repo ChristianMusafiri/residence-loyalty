@@ -3,8 +3,39 @@ import { PrismaClient } from '../src/generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import bcrypt from 'bcryptjs';
 
-const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
+
+// Configuration du pool pour Render :
+// - idleTimeoutMillis bas (10s) pour jeter vite les connexions mortes.
+// - maxLifetimeSeconds bas (30s) pour forcer le renouvellement.
+// - max: 5 pour limiter le nombre de connexions simultanées.
+const adapter = new PrismaPg({
+  connectionString: process.env.DATABASE_URL!,
+   ssl: {
+    rejectUnauthorized: false, // <-- Ajoute cette ligne cruciale
+  },
+  idleTimeoutMillis: 10_000,
+  maxLifetimeSeconds: 30,
+  max: 5,
+ });
 const prisma = new PrismaClient({ adapter });
+
+
+// Petit utilitaire pour réessayer en cas de coupure P1017
+async function withRetry<T>(fn: () => Promise<T>, maxAttempts = 3): Promise<T> {
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      return await fn();
+    } catch (error: any) {
+      if (error.code === 'P1017' && attempt < maxAttempts) {
+        console.warn(`⚠️ Connexion perdue (tentative ${attempt}/${maxAttempts}), on réessaie...`);
+        await new Promise((resolve) => setTimeout(resolve, 1000)); // Attendre 1s
+        continue;
+      }
+      throw error;
+    }
+  }
+  throw new Error('Impossible après plusieurs tentatives');
+}
 
 const clients = [
   {
@@ -110,15 +141,19 @@ async function main() {
       update: { fullName: c.fullName },
     });
 
-    await seedAdmin();
-
-    await prisma.clientPreference.upsert({
-      where: { clientId: client.id },
-      create: { clientId: client.id, ...c.prefs, updatedBy: 'seed' },
-      update: { ...c.prefs, updatedBy: 'seed' },
-    });
+        await withRetry(() =>
+      prisma.clientPreference.upsert({
+        where: { clientId: client.id },
+        create: { clientId: client.id, ...c.prefs, updatedBy: 'seed' },
+        update: { ...c.prefs, updatedBy: 'seed' },
+      })
+    );
+    
     console.log(`  ✓ ${c.fullName} (${c.phone})`);
   }
+
+    await seedAdmin();
+
   console.log('✅ Seed terminé. 6 clients avec préférences.');
 }
 
