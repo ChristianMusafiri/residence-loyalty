@@ -1,0 +1,117 @@
+/* Contenu commun pour Caissier et ClientProfile */
+.caissier-wrapper, .profile-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 32px;
+}
+
+.caissier-header h1, .profile-header h1 { 
+  font-size: 32px; 
+  font-family: 'Playfair Display', serif; 
+  font-weight: 400; 
+  margin-bottom: 8px; 
+  color: var(--text-main);
+}
+.caissier-header p, .profile-header p { 
+  color: var(--text-muted); 
+  font-size: 15px;
+  margin-bottom: 32px;
+}
+
+/* Barre de recherche (Commune) */
+.search-bar {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 8px 16px;
+  margin-bottom: 32px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s;
+}
+.search-bar:focus-within { box-shadow: var(--shadow-md); border-color: var(--gold); }
+.search-icon { color: var(--text-muted); margin-right: 12px; }
+.search-bar input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 15px;
+  padding: 10px 0;
+  background: transparent;
+  color: var(--text-main);
+}
+.search-bar button {
+  background: var(--header-bg);
+  color: var(--gold-light);
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+.search-bar button:hover { background: #2a180c; }
+
+/* Cartes (Fiche client, formulaires) */
+.client-card, .pos-panel, .id-card, .preferences-card, .history-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.client-card-header, .id-card-header {
+  background: linear-gradient(135deg, var(--bg-main) 0%, #ffffff 100%);
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--border-light);
+}
+.text-gold { color: var(--gold); }
+
+/* Formulaires (POS) */
+.pos-panel { padding: 24px; margin-bottom: 24px; }
+.pos-panel h3 { display: flex; align-items: center; gap: 8px; font-size: 18px; font-family: 'Playfair Display', serif; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-light); color: var(--text-main); }
+.form-group label { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; display: block;}
+.form-group input, .form-group select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  background: #faf9f8;
+  transition: all 0.2s;
+}
+.form-group input:focus, .form-group select:focus { outline: none; border-color: var(--gold); background: #ffffff; box-shadow: 0 0 0 3px var(--gold-light); }
+
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-hover) 100%);
+  color: #ffffff;
+  border: none;
+  padding: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 15px;
+  transition: transform 0.1s, box-shadow 0.2s;
+  box-shadow: var(--shadow-sm);
+}
+.btn-gold:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.btn-gold:disabled { background: #ccc; cursor: not-allowed; box-shadow: none; transform: none; }
+
+/* Mise à jour des points & cumuls */
+.solde-display, .points-box { background: var(--bg-main); padding: 20px; border-radius: 12px; border: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.solde-display strong, .points-box strong { font-size: 28px; color: var(--gold); font-weight: 700; }
+
+/* Layout Fiche Client */
+.profile-layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: 24px; align-items: start; }
+@media (max-width: 900px) { .profile-layout, .caissier-layout { grid-template-columns: 1fr; } }
+
+/* Alertes */
+.pos-alert { display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 8px; margin-bottom: 24px; font-weight: 500; box-shadow: var(--shadow-sm); }
+.pos-alert.error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.pos-alert.success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }

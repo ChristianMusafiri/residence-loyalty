@@ -1,0 +1,195 @@
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+ // url      = env("DATABASE_URL")
+}
+
+// --- ENUMS ---
+enum Outlet {
+  RESTAURANT
+  BAR
+  ROOM      // chambre
+  HALL      // salle de réunion (60 ou 800 pers.)
+  OTHER
+}
+
+enum Tier {
+  BRONZE
+  ARGENT
+  OR
+  PLATINE
+}
+
+enum PointType {
+  EARN     // gain
+  REDEEM   // dépense
+  ADJUST   // correction manuelle (manager)
+}
+
+enum DietaryRestriction {
+  NONE
+  VEGETARIAN
+  VEGAN
+  HALAL
+  GLUTEN_FREE
+  LACTOSE_FREE
+  NUT_ALLERGY
+  SEAFOOD_ALLERGY
+  OTHER
+}
+
+enum PreferredChannel {
+  WHATSAPP
+  SMS
+  EMAIL
+  PHONE
+}
+
+enum Role {
+  ADMIN
+  CAISSIER
+}
+
+model User {
+  id                String    @id @default(uuid())
+  email             String    @unique
+  password          String
+  fullName          String
+  role              Role      @default(CAISSIER)
+  resetToken        String?   // Pour le mot de passe oublié
+  resetTokenExpiry  DateTime? // Expiration du token
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+// --- CLIENT (identifiant = téléphone) ---
+model Client {
+  id            String    @id @default(uuid())
+  phone         String    @unique
+  fullName      String?
+  email         String?
+  tier          Tier      @default(BRONZE)
+  pointsBalance Int       @default(0)   // solde courant (cache, recalculable)
+  totalEarned   Int       @default(0)   // cumul historique → détermine le tier
+  lastVisitAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  preference      ClientPreference?
+  preferenceEvents PreferenceEvent[]
+  transactions  PointTransaction[]
+  redemptions   Redemption[]
+  visits        Visit[]
+
+  @@index([tier])
+}
+
+model ClientPreference {
+  id        String  @id @default(uuid())
+  clientId  String  @unique
+  client    Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  // 🍽️ Repas et boissons
+  dietary          DietaryRestriction[]  // plusieurs choix possibles
+  allergies        String?               // texte libre : "arachides, fruits de mer"
+  favoriteDishes   String[]              // ["Poulet mayo", "Fufu poisson"]
+  favoriteDrinks   String[]              // ["Fanta orange", "Primus"]
+  dislikedFoods    String?               // ce qu'il n'aime pas
+
+  // 🕐 Habitudes de visite
+  preferredTime    String?               // "19h-21h"
+  preferredDay     String?               // "vendredi"
+  typicalPartySize Int?                  // nombre habituel de personnes
+  preferredRoom    String?               // "suite", "vue lac", "chambre 204"
+
+  // 🎂 Dates importantes
+  birthday         DateTime? @db.Date
+  anniversary      DateTime? @db.Date
+
+  // 📱 Communication
+  preferredChannel PreferredChannel @default(WHATSAPP)
+  language         String           @default("fr")
+  notes            String?          // notes libres du staff
+
+  // 🔍 Audit
+  updatedAt        DateTime @updatedAt
+  updatedBy        String?  // nom du staff qui a modifié
+
+  @@index([birthday])
+}
+
+model PreferenceEvent {
+  id         String   @id @default(uuid())
+  clientId   String
+  client     Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  field      String   // ex: "favoriteDishes", "allergies"
+  oldValue   String?  // ancienne valeur (JSON stringifié)
+  newValue   String?  // nouvelle valeur
+  changedBy  String?  // staff
+  changedAt  DateTime @default(now())
+
+  @@index([clientId, changedAt])
+}
+
+// --- LEDGER (immuable : on n'update jamais, on insère) ---
+model PointTransaction {
+  id           String     @id @default(uuid())
+  clientId     String
+  client       Client     @relation(fields: [clientId], references: [id])
+  outlet       Outlet
+  type         PointType  @default(EARN)
+  points       Int        // positif = gain, négatif = dépense
+  amountSpent  Decimal?   @db.Decimal(10, 2)  // en USD
+  reference    String?    // n° ticket / réservation
+  staffName    String?    // qui a encaissé (audit)
+  note         String?
+  createdAt    DateTime   @default(now())
+
+  @@index([clientId, createdAt])
+  @@index([outlet, createdAt])
+  @@index([createdAt])
+}
+
+// --- RÉCOMPENSES ---
+model Reward {
+  id          String     @id @default(uuid())
+  name        String
+  description String?
+  pointsCost  Int
+  outlet      Outlet?    // null = valable partout
+  active      Boolean    @default(true)
+  stock       Int?       // null = illimité
+  createdAt   DateTime   @default(now())
+
+  redemptions Redemption[]
+}
+
+model Redemption {
+  id          String   @id @default(uuid())
+  clientId    String
+  client      Client   @relation(fields: [clientId], references: [id])
+  rewardId    String
+  reward      Reward   @relation(fields: [rewardId], references: [id])
+  pointsSpent Int
+  staffName   String?
+  createdAt   DateTime @default(now())
+
+  @@index([clientId, createdAt])
+}
+
+// --- VISITES (pour la fréquence) ---
+model Visit {
+  id        String   @id @default(uuid())
+  clientId  String
+  client    Client   @relation(fields: [clientId], references: [id])
+  outlet    Outlet
+  visitedAt DateTime @default(now())
+
+  @@index([clientId, visitedAt])
+}
