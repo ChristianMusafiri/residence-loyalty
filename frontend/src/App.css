@@ -306,3 +306,15 @@
     font-size: 13px;
   }
 }
+
+  /* Permet au menu de défiler de gauche à droite sans casser la page */
+  .sidebar-nav {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch; /* Pour que ça glisse bien sur iPhone */
+    padding-bottom: 10px;
+  }
+  
+  /* Empêche les onglets de rétrécir */
+  .nav-item {
+    flex-shrink: 0; 
+  }

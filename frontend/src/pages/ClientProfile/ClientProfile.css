@@ -115,3 +115,21 @@
 .pos-alert { display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 8px; margin-bottom: 24px; font-weight: 500; box-shadow: var(--shadow-sm); }
 .pos-alert.error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 .pos-alert.success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+
+@media (max-width: 768px) {
+  .profile-header h1 {
+    font-size: 22px;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  
+  .search-bar {
+    flex-direction: column;
+    padding: 12px;
+    gap: 12px;
+  }
+  
+  .search-bar button {
+    width: 100%;
+  }
+}
